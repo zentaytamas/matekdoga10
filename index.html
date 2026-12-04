@@ -345,7 +345,7 @@ function rootSteps(a,h,k){
 function choice(p,view,c,cands,sol,text){const o=[c];for(const x of cands)if(x&&!o.includes(x))o.push(x);if(o.length<4)return null;const opts=shuf(o.slice(0,4));return{p,view,kind:'choice',opts,ans:opts.indexOf(c),sol,text:!!text}}
 const G={
  negyzet(only1){
-  const a=only1||Math.random()<.6?1:pick([-1,2,-2,3]),h=pick([-5,-4,-3,-2,-1,1,2,3,4,5]),k=R(-7,7),b=-2*a*h,c=a*h*h+k;
+  const a=1,h=pick([-5,-4,-3,-2,-1,1,2,3,4,5]),k=R(-7,7),b=-2*a*h,c=a*h*h+k;
   let sol;
   if(a===1)sol=P('Az '+M('x')+' együtthatójának fele kerül a zárójelbe: '+M(N(b)+' : 2 = '+N(b/2))+'. A zárójel kifejtésekor keletkező '+M(String(h*h))+' tagot levonjuk.')+ML(poly(1,b,c))+ML('= '+sqx(h)+' - '+h*h+tail(c))+ML('= '+vf(1,h,k));
   else sol=P('Először emeld ki a főegyütthatót ('+M(N(a))+') az '+M('x')+'-es tagokból.')+ML(poly(a,b,c)+' = '+co(a)+'('+poly(1,b/a,0)+')'+tail(c))+ML('= '+co(a)+'\\left['+sqx(h)+' - '+h*h+'\\right]'+tail(c))+ML('= '+vf(a,h,0)+(a>0?' - ':' + ')+Math.abs(a*h*h)+tail(c))+ML('= '+vf(a,h,k));
