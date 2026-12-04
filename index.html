@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2340c8">
+<title>matekdoga10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+/* VOICE everyday study tool for 16-year-olds before a test: calm, clear, a little playful
+   IDEA a squared maths exercise book: grid paper, fountain-pen blue ink, highlighter, the teacher's red pen
+   PICTURE the function graph drawn large on the squares in every graph task; on the home screen a parabola holding your last grade
+   COLOUR white paper with pale blue squares, pen blue, highlighter yellow, red pen for marks, green for correct
+   TYPE Fraunces for titles, Inter for the interface, STIX Two for maths, Caveat for the red-pen grade
+   LAYOUT one phone-sized column (max 560px) on grid paper: header, task, picture, answers, a fixed action bar */
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#111723);--desk:light-dark(#f2f6fc,#0a0f18);--sq:light-dark(#d9e4f3,#1e2839);
+--ink:light-dark(#15213b,#e8edf7);--mut:light-dark(#55627a,#a3aec4);--line:light-dark(#c9d5e7,#2b3649);--chip:light-dark(#eef3fa,#192131);
+--pen:light-dark(#2340c8,#93a6ff);--onpen:light-dark(#ffffff,#0c1124);--axis:light-dark(#44526b,#9aa7bf);
+--hl:light-dark(#ffe94a,#d8c13a);--hlsoft:light-dark(#fff7bf,#38331a);
+--red:light-dark(#d1283a,#ff7d88);--redsoft:light-dark(#fdecee,#3b1d23);--grn:light-dark(#0f7f55,#62d6a3);--grnsoft:light-dark(#e5f5ed,#13301f);
+--g-grid:light-dark(#dfe5ef,#222c3d);--g-dash:light-dark(#8296b4,#6f80a0);--g-lim:light-dark(#91a3bd,#66789a);--g-axis:light-dark(#536581,#9aa7bf);--g-lab:light-dark(#52617a,#a3aec4);--curve:light-dark(#254e81,#9db0ff);
+--fs:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--fm:'STIX Two Text','Cambria Math',Cambria,Georgia,serif;--fd:'Fraunces',Georgia,serif;--fh:'Caveat','Comic Sans MS',cursive}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background-color:var(--desk);background-image:linear-gradient(var(--sq) 1px,transparent 1px),linear-gradient(90deg,var(--sq) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 var(--fs);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+p{margin:0}
+#app{height:100%;max-width:560px;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:620px){#app{height:calc(100% - 32px);margin:16px auto;border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px #15213b18}}
+.top{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 18px 8px;flex:none}
+.back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;flex:none;padding:0}
+.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.top .pill{justify-self:end}
+.ttl{text-align:center;font-weight:600;font-size:15px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px;background:var(--chip);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.warn{background:var(--redsoft);color:var(--red)}
+.body{flex:1;overflow-y:auto;padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.body>*{flex-shrink:0}
+.bar{flex:none;display:flex;gap:10px;padding:10px 18px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
+.bar:empty{display:none}
+.pri,.sec{flex:1;min-height:50px;border-radius:14px;font-weight:650;font-size:16px;padding:10px 16px;border:0}
+.pri{background:var(--pen);color:var(--onpen)}
+.sec{background:var(--chip);border:1px solid var(--line)}
+.pri:disabled{opacity:.35;cursor:default}
+.prog+h2{text-align:center}
+.prog{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;flex:none}
+.prog span{display:block;height:100%;background:var(--hl);transition:width .3s}
+h1{font-family:var(--fd);font-weight:700;font-size:clamp(36px,10vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-family:var(--fd);font-weight:700;font-size:clamp(21px,5.6vw,25px);line-height:1.18;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h3{font-family:var(--fd);font-size:20px;margin:0 0 6px;line-height:1.2}
+.m{font-family:var(--fm);white-space:nowrap}
+.formula{flex:none;background:var(--chip);border:1px solid var(--line);border-radius:18px;padding:20px 12px;text-align:center;font-family:var(--fm);font-size:clamp(24px,7.4vw,34px);overflow-x:auto}
+.formula.txt{font-family:var(--fs);font-size:17px;font-weight:600;text-align:left;padding:16px 18px;line-height:1.45}
+.stmt{flex:none;background:var(--hlsoft);border-radius:14px;padding:14px 16px;font-size:18px;font-weight:600;line-height:1.4}
+.plot{position:relative;flex:1 0 230px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+.plot>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.opts{display:grid;gap:10px;flex:none}
+.opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{position:relative;min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:8px 12px;font-family:var(--fm);font-size:clamp(19px,5.4vw,24px);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.g2 .opt .m{white-space:normal}
+.opt .ot{font-family:var(--fs);font-size:16px;font-weight:550;line-height:1.3}
+.opts.txt .opt{font-family:var(--fs);font-size:16px;font-weight:550;justify-content:flex-start;text-align:left;padding:12px 14px 12px 16px}
+.opts.txt.g2 .opt{justify-content:center;text-align:center;font-size:18px}
+.opt .k{display:none;position:absolute;left:8px;top:6px;font:600 11px var(--fs);color:var(--mut)}
+@media(hover:hover){.opt .k{display:block}.opt:not(:disabled):hover,.mn:hover,.tp:hover,.rt:not(:disabled):hover{border-color:var(--pen)}}
+.opt:disabled,.rt:disabled{cursor:default}
+.opt.pick{border-color:var(--pen);background:var(--chip)}
+.opt.ok,.rt.ok{border-color:var(--grn);background:var(--grnsoft);color:var(--grn)}
+.opt.no,.rt.no{border-color:var(--red);background:var(--redsoft);color:var(--red)}
+.opt.no .m,.opt.no>span:last-child{text-decoration:line-through;text-decoration-thickness:2px}
+.roots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:none}
+.rt{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-family:var(--fm);font-size:22px;padding:0}
+.rt.none{font-family:var(--fs);font-size:15px;font-weight:600;width:100%;flex:none}
+.rt[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--onpen)}
+.rt.ok[aria-pressed=true]{background:var(--grn);border-color:var(--grn);color:var(--onpen)}
+.rt.no[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onpen)}
+.fb{flex:none;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;font-size:15.5px}
+.fb .v{font-weight:700;font-size:17px}
+.v.ok{color:var(--grn)}
+.v.no{color:var(--red)}
+.sol{display:grid;gap:6px;color:var(--ink)}
+.sol .ml{font-family:var(--fm);font-size:19px;overflow-x:auto;white-space:nowrap}
+.hero{position:relative;height:clamp(160px,27vh,220px);border-radius:20px;overflow:hidden;border:1px solid var(--line);flex:none}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.drw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s .2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.drw{animation:none;stroke-dashoffset:0}.prog span{transition:none}}
+.badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 14px 6px 8px;width:max-content;max-width:calc(100% - 24px)}
+.badge small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.badge b{font-size:15px}
+.grade{font:700 40px/1 var(--fh);color:var(--red);width:52px;height:52px;display:grid;place-items:center;border:2.5px solid var(--red);border-radius:50% 46% 52% 48%;transform:rotate(-6deg);flex:none}
+.grade.big{width:118px;height:112px;font-size:92px;border-width:4px}
+.grade.sm{width:38px;height:38px;font-size:28px;border-width:2px}
+.grade.empty{color:var(--mut);border-color:var(--line)}
+.sub{color:var(--mut);font-size:16px}
+.mn{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:14px 16px;text-align:center;display:flex;flex-direction:column;gap:2px;min-height:76px;justify-content:center;align-items:center}
+.mn b{font-family:var(--fd);font-size:19px;line-height:1.15}
+.mn span{font-size:13.5px;color:var(--mut);line-height:1.35}
+.mn.big{background:var(--hl);border-color:var(--hl);color:#15213b;min-height:84px}
+.mn.big b{font-size:24px}
+.mn.big span{color:#3a4560;font-size:14.5px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tps{display:grid;gap:8px}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;min-height:54px;text-align:left}
+.tp .tn{font-weight:600;font-size:15.5px;line-height:1.25}
+.tp .tv{font-size:14px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;border-radius:8px;background:var(--chip);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pen);border-radius:8px}
+.meter.lo i{background:var(--red)}
+.meter.hi i{background:var(--grn)}
+.tp.all{background:var(--chip);grid-template-columns:1fr auto}
+.res{display:grid;justify-items:center;gap:10px;text-align:center;padding:8px 0}
+.score{font:700 clamp(56px,16vw,76px)/1 var(--fd);letter-spacing:-.03em}
+.score small{font-size:.42em;color:var(--mut);letter-spacing:0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.figs div{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.figs b{font:700 clamp(24px,7vw,32px)/1.1 var(--fd)}
+.figs span{font-size:13px;color:var(--mut);line-height:1.3}
+.scale{font-size:14px;color:var(--mut);text-align:center}
+.rv{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rv summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;min-height:48px;font-weight:600;font-size:15px}
+.rv summary::-webkit-details-marker{display:none}
+.rv .mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700}
+.rv.ok .mk{background:var(--grnsoft);color:var(--grn)}
+.rv.no .mk{background:var(--redsoft);color:var(--red)}
+.rv .in{padding:0 14px 14px;display:grid;gap:8px;font-size:15px}
+.rv .mini{position:relative;height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rv .mini svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--chip);border-radius:14px;flex:none}
+.tabs button{border:0;background:transparent;border-radius:10px;min-height:44px;font-weight:600;font-size:15px;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #15213b22}
+.card{flex:1 0 300px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px 14px;text-align:center}
+.card .lab{font-size:14px;color:var(--mut);font-weight:600}
+.card .m{font-size:clamp(22px,6.6vw,32px);white-space:normal}
+.card .plot{align-self:stretch;flex:1 0 200px}
+.card .big-m{display:block;width:100%;font-size:28px;white-space:nowrap;overflow:hidden;text-align:center}
+.formula{font-size:clamp(22px,6.6vw,30px)}
+.card .facts{font-size:15px;color:var(--mut);display:grid;gap:2px}
+.hint{text-align:center;font-size:14px;color:var(--mut)}
+.pk{display:grid;gap:12px}
+.pk section{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px;font-size:15.5px}
+.pk .ml{font-family:var(--fm);font-size:19px;overflow-x:auto;white-space:nowrap}
+.pk mark{background:var(--hl);color:#15213b;padding:0 3px;border-radius:3px}
+.tests{display:grid;gap:6px}
+.tests div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.tests span{font-size:15px;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mut);text-align:center}
+.modal{position:absolute;inset:0;background:#0a0f1899;display:grid;place-items:center;padding:20px;z-index:5}
+.dlg{background:var(--paper);border-radius:20px;padding:22px;display:grid;gap:12px;max-width:380px;width:100%;border:1px solid var(--line)}
+.row{display:flex;gap:10px}
+.katex{font-size:1.08em;display:inline-block}
+.opt .katex,.formula .katex{font-size:1em}
+.plot{background:light-dark(#fcfcff,#111723)}
+.ring{position:relative;width:min(190px,52vw);aspect-ratio:1;margin:6px 0 4px}
+.ring svg{width:100%;height:100%;display:block}
+.arc{animation:ring 1s ease-out both}
+@keyframes ring{from{stroke-dasharray:0 100}}
+.rin{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;padding-top:calc(50% - .62em);font-family:var(--fd);font-size:clamp(46px,13vw,60px);line-height:1}
+.rin b{font-weight:700;letter-spacing:-.03em}
+.rin span{font-size:.4em;color:var(--mut);margin-left:6px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.dots span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.dots .ok{background:var(--grnsoft);color:var(--grn)}
+.dots .no{background:var(--redsoft);color:var(--red)}
+@media(prefers-reduced-motion:reduce){.arc{animation:none}}
+@media(max-height:680px){.top{padding-top:max(10px,env(safe-area-inset-top))}.body{gap:10px}.opt{min-height:48px}.rt{min-height:42px}.plot{flex-basis:200px}.mn{min-height:64px;padding:10px 14px}.mn.big{min-height:70px}.hero{height:140px}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><div class="body"><h1>matekdoga10</h1><p class="sub">Betöltés…</p></div></main>
+
+<template id="puska">
+<div class="pk">
+<section><h3>A másodfokú függvény alakja</h3>
+<p class="ml tx">f(x) = a(x - u)^2 + v</p>
+<p>A grafikon parabola, csúcspontja <span class="tx">C(u;\,v)</span>.</p>
+<p>Ha <span class="tx">a &gt; 0</span>: felfelé nyílik, a csúcs a <mark>minimum</mark>. Ha <span class="tx">a &lt; 0</span>: lefelé nyílik, a csúcs a <mark>maximum</mark>.</p>
+<p>Ha <span class="tx">|a| &gt; 1</span>, a parabola keskenyebb, ha <span class="tx">|a| &lt; 1</span>, szélesebb az <span class="tx">x^2</span> grafikonjánál.</p>
+</section>
+<section><h3>Transzformációk</h3>
+<p><span class="tx">(x - 3)^2</span>: eltolás 3 egységgel <mark>jobbra</mark>. <span class="tx">(x + 3)^2</span>: 3 egységgel <mark>balra</mark>. A zárójelben az előjel fordítva működik!</p>
+<p><span class="tx">x^2 + 2</span>: 2 egységgel felfelé. <span class="tx">x^2 - 2</span>: 2 egységgel lefelé.</p>
+<p><span class="tx">-x^2</span>: tükrözés az <span class="tx">x</span>-tengelyre.</p>
+</section>
+<section><h3>Teljes négyzetté alakítás</h3>
+<p>Az <span class="tx">x</span> együtthatójának fele kerül a zárójelbe, a négyzetét pedig levonjuk:</p>
+<p class="ml tx">x^2 - 6x + 5 = (x - 3)^2 - 9 + 5</p>
+<p class="ml tx">= (x - 3)^2 - 4</p>
+<p>Ha <span class="tx">a \ne 1</span>, először emeld ki az <span class="tx">x</span>-es tagokból:</p>
+<p class="ml tx">2x^2 + 8x + 3 = 2(x^2 + 4x) + 3</p>
+<p class="ml tx">= 2\left[(x + 2)^2 - 4\right] + 3</p>
+<p class="ml tx">= 2(x + 2)^2 - 5</p>
+<p>Csúcspont képlettel is: <span class="tx">u = -\dfrac{b}{2a}</span>, <span class="tx">v = f(u)</span>.</p>
+</section>
+<section><h3>Zérushely</h3>
+<p>Ahol <span class="tx">f(x) = 0</span>, vagyis ahol a grafikon metszi vagy érinti az <span class="tx">x</span>-tengelyt.</p>
+<p class="ml tx">(x - 3)^2 - 4 = 0 \quad\Rightarrow\quad (x - 3)^2 = 4</p>
+<p class="ml tx">x - 3 = \pm 2 \quad\Rightarrow\quad x_1 = 1,\; x_2 = 5</p>
+<p>Ha a négyzet egy negatív számmal egyenlő, <mark>nincs zérushely</mark>. Ha nullával, egy zérushely van (a csúcs).</p>
+<p>Megoldóképlettel:</p>
+<p class="ml tx">x_{1,2} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}</p>
+</section>
+<section><h3>Értelmezési tartomány és értékkészlet</h3>
+<p><b>ÉT</b>: azok az <span class="tx">x</span>-ek, ahol a függvény értelmezve van (vízszintesen olvasd le). <b>ÉK</b>: a felvett <span class="tx">y</span>-értékek (függőlegesen olvasd le).</p>
+<p>Gyök alatt nem lehet negatív szám: <span class="tx">\sqrt{x - 2}</span> esetén <span class="tx">x \ge 2</span>. Nevező nem lehet nulla: <span class="tx">\dfrac{1}{x - 2}</span> esetén <span class="tx">x \ne 2</span>.</p>
+<p>Teljes <span class="tx">\mathbb{R}</span>-en: ha <span class="tx">a &gt; 0</span>, akkor <span class="tx">\text{ÉK} = [v;\,\infty\mathclose{[}</span>, ha <span class="tx">a &lt; 0</span>, akkor <span class="tx">\text{ÉK} = \mathopen{]}-\infty;\,v]</span>.</p>
+<p>Zárt intervallumon nézd meg a <mark>két végpontot és a csúcsot is</mark>, ha az az intervallumba esik!</p>
+</section>
+<section><h3>Monotonitás</h3>
+<p>Ha <span class="tx">a &gt; 0</span>: <span class="tx">\mathopen{]}-\infty;\,u]</span> intervallumon szigorúan monoton csökkenő, <span class="tx">[u;\,\infty\mathclose{[}</span> intervallumon szigorúan monoton növekvő.</p>
+<p>Ha <span class="tx">a &lt; 0</span>: fordítva. Az intervallumokat mindig az <mark><span class="tx">x</span>-tengelyen</mark> adjuk meg!</p>
+</section>
+<section><h3>Szélsőérték</h3>
+<p><b>Szélsőértékhely</b>: az <span class="tx">x</span>, ahol a függvény a legkisebb vagy legnagyobb. <b>Szélsőérték</b>: maga az <span class="tx">y</span>-érték.</p>
+<p>Zárt intervallumon a felfelé nyíló parabola maximuma mindig egy végpontban van, akár mindkettőben is.</p>
+</section>
+<section><h3>Jelölések</h3>
+<p><span class="tx">[2;\,5]</span> zárt intervallum, a végpontok beletartoznak. <span class="tx">\mathopen{]}2;\,5\mathclose{[}</span> nyílt, a végpontok nem tartoznak bele. A végtelen felé mindig nyitott: <span class="tx">[2;\,\infty\mathclose{[}</span>.</p>
+</section>
+</div>
+</template>
+
+<script src="katex/katex.min.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* every formula is LaTeX, typeset with KaTeX */
+const M=t=>{try{return window.katex.renderToString(t,{throwOnError:false})}catch(e){return '<span class="m">'+esc(t)+'</span>'}};
+const N=n=>(n<0?'-':'')+Math.abs(n);
+const NT=n=>(n<0?'−':'')+Math.abs(n);
+const co=a=>a===1?'':a===-1?'-':N(a);
+const tail=k=>k?(k<0?' - ':' + ')+Math.abs(k):'';
+const sqx=h=>h?'(x'+(h>0?' - ':' + ')+Math.abs(h)+')^2':'x^2';
+const vf=(a,h,k)=>co(a)+sqx(h)+tail(k);
+const poly=(a,b,c)=>co(a)+'x^2'+(b?(b<0?' - ':' + ')+(Math.abs(b)===1?'':Math.abs(b))+'x':'')+tail(c);
+const pt=(x,y)=>'('+N(x)+';\\,'+N(y)+')';
+const cl=(l,u)=>'['+N(l)+';\\,'+N(u)+']';
+const up=v=>'['+N(v)+';\\,\\infty\\mathclose{[}';
+const dn=v=>'\\mathopen{]}-\\infty;\\,'+N(v)+']';
+const RR='\\mathbb{R}';
+const T=s=>'\\text{'+s+'}';
+const xs=a=>a.map(x=>'x = '+N(x)).join('\\;\\text{ és }\\;');
+const ML=t=>'<p class="ml">'+M(t)+'</p>';
+const P=s=>'<p>'+s+'</p>';
+const NONE=T('Egyik intervallumon sem');
+const TO='\\quad\\Rightarrow\\quad ';
+
+const TOP=[['negyzet','Teljes négyzetté alakítás'],['zerus','Zérushelyek'],['et','Értelmezési tartomány'],['ek','Értékkészlet'],['mono','Monotonitás'],['szelso','Szélsőérték'],['felismer','Függvényfelismerés'],['igaz','Igaz vagy hamis?']];
+const NAME=Object.fromEntries(TOP);
+
+/* ---------- the function model: f(x) = a(x − h)² + k on ℝ or on [l; u] ---------- */
+const fv=(m,x)=>m.a*(x-m.h)**2+m.k;
+const inDom=(m,x)=>m.l===null||(x>=m.l&&x<=m.u);
+function model(o={}){
+ for(let t=0;t<800;t++){
+  const a=o.a??pick([-1,1]),h=R(-3,3);let k=R(-4,4);
+  if(o.roots)k=Math.random()<.25?a*R(1,3):-a*pick([0,1,4]);
+  const m={a,h,k,l:null,u:null},fin=o.fin??Math.random()<.55;
+  if(fin){
+   const len=R(2,5);m.l=R(-5,5-len);m.u=m.l+len;
+   const inside=m.h>m.l&&m.h<m.u;if(!inside&&Math.random()<.65)continue;
+   const ys=[fv(m,m.l),fv(m,m.u)];if(inside)ys.push(m.k);
+   if(Math.min(...ys)<-5||Math.max(...ys)>5)continue;
+  }
+  return m;
+ }
+ return {a:1,h:0,k:-1,l:null,u:null};
+}
+function ext(m){
+ if(m.l===null)return m.a>0?{min:m.k,max:null,minX:[m.h],maxX:[]}:{min:null,max:m.k,minX:[],maxX:[m.h]};
+ const c=[m.l,m.u];if(m.h>m.l&&m.h<m.u)c.push(m.h);
+ const ys=c.map(x=>fv(m,x)),min=Math.min(...ys),max=Math.max(...ys),srt=a=>a.sort((p,q)=>p-q);
+ return {min,max,minX:srt(c.filter(x=>fv(m,x)===min)),maxX:srt(c.filter(x=>fv(m,x)===max))};
+}
+const dom=m=>m.l===null?RR:cl(m.l,m.u);
+function rng(m){if(m.l===null)return m.a>0?up(m.k):dn(m.k);const e=ext(m);return cl(e.min,e.max)}
+function mono(m,inc){
+ const right=(m.a>0)===inc;
+ if(m.l===null)return right?up(m.h):dn(m.h);
+ const lo=right?Math.max(m.l,m.h):m.l,hi=right?m.u:Math.min(m.u,m.h);
+ return lo<hi?cl(lo,hi):null;
+}
+function allRoots(m){const v=-m.k/m.a;if(v<0)return[];const d=Math.sqrt(v);return d===0?[m.h]:[m.h-d,m.h+d]}
+const roots=m=>allRoots(m).filter(x=>inDom(m,x));
+
+/* ---------- graph drawing: the original look, one common scale on both axes ---------- */
+function plotSVG(m,w,h,rev){
+ w=Math.max(w,150);h=Math.max(h,120);
+ const s=Math.min(w-40,h-40)/12,X=x=>+(w/2+x*s).toFixed(2),Y=y=>+(h/2-y*s).toFixed(2),L=X(-6),Rr=X(6),Tp=Y(6),B=Y(-6);
+ const line=(x1,y1,x2,y2,st,wd=1,ex='')=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" fill="none" stroke="'+st+'" stroke-width="'+wd+'" '+ex+'/>';
+ let g='<svg width="100%" height="100%" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Függvénygrafikon négyzetes ráccsal'+(m.l===null?', kétirányú folytatással':', jelölt végpontokkal')+'">';
+ for(let x=-6;x<=6;x++)g+=line(X(x),Tp,X(x),B,'var(--g-grid)');
+ for(let y=-6;y<=6;y++)g+=line(L,Y(y),Rr,Y(y),'var(--g-grid)');
+ const e=ext(m);
+ if(rev==='et'){const a=Math.max(-6,m.l??-6),b=Math.min(6,m.u??6);g+=line(X(a),Y(0),X(b),Y(0),'var(--hl)',9,'stroke-linecap="round" opacity=".75"')}
+ if(rev==='ek'){const a=Math.max(-6,e.min??-6),b=Math.min(6,e.max??6);g+=line(X(0),Y(a),X(0),Y(b),'var(--hl)',9,'stroke-linecap="round" opacity=".75"')}
+ if(m.l!==null)for(const x of [m.l,m.u])g+=line(X(x),Tp,X(x),B,'var(--g-dash)',1.3,'stroke-dasharray="5 4"');
+ for(const y of new Set([e.min,e.max]))if(y!==null&&y>=-6&&y<=6)g+=line(L,Y(y),Rr,Y(y),'var(--g-lim)',1.2,'stroke-dasharray="5 4"');
+ g+=line(L,Y(0),Rr+5,Y(0),'var(--g-axis)',2)+line(X(0),B,X(0),Tp-5,'var(--g-axis)',2);
+ g+='<path d="M'+(Rr+1)+' '+(Y(0)-3)+'l5 3 -5 3M'+(X(0)-3)+' '+(Tp-1)+'l3 -5 3 5" fill="none" stroke="var(--g-axis)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+ const lab=(x,y,t,an='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+an+'" font-family="Segoe UI, Inter, sans-serif" font-size="'+(s<17?10:12)+'" fill="var(--g-lab)" paint-order="stroke" stroke="var(--paper)" stroke-width="3" stroke-linejoin="round">'+t+'</text>';
+ for(let x=-6;x<=6;x++)if(x&&x%2===0)g+=lab(X(x),Math.min(B+12,Y(0)+15),NT(x));
+ for(let y=-6;y<=6;y++)if(y&&y%2===0)g+=lab(X(0)-7,Y(y)+4,NT(y),'end');
+ g+=lab(Rr+9,Y(0)-7,'x')+lab(X(0)+10,Tp-6,'y');
+ const lo=m.l??-6,hi=m.u??6,pts=[];
+ for(let i=0;i<=1000;i++){const x=lo+(hi-lo)*i/1000,y=fv(m,x);if(y>=-6&&y<=6)pts.push(X(x)+' '+Y(y))}
+ g+='<path d="M'+pts.join('L')+'" fill="none" stroke="var(--curve)" stroke-width="2.3" stroke-linejoin="round"/>';
+ for(let x=Math.ceil(lo);x<=Math.floor(hi);x++){const y=fv(m,x);if(y>=-6&&y<=6)g+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3.5" fill="var(--curve)"/>'}
+ return g+'</svg>';
+}
+let ro=null;
+function mount(m,rev,el){if(ro)ro.disconnect();ro=null;const host=el||app.querySelector('.plot');if(!host)return;const draw=()=>{const W=Math.round(host.clientWidth),H=Math.round(host.clientHeight);if(W&&H)host.innerHTML=plotSVG(m,W,H,rev)};draw();ro=new ResizeObserver(draw);ro.observe(host)}
+
+/* ---------- explanations ---------- */
+function exSol(m){
+ const e=ext(m),part=max=>{const v=max?e.max:e.min,w=max?'maximum':'minimum';
+  if(v===null)return P('Nincs '+w+'a: a függvény '+(max?'felülről':'alulról')+' nem korlátos.');
+  const h=max?e.maxX:e.minX;return P(w[0].toUpperCase()+w.slice(1)+'hely: '+M(xs(h))+', '+w+'érték: '+M(N(v))+'.')};
+ return (m.a>0?part(false)+part(true):part(true)+part(false))+(m.l!==null?P('Zárt intervallumon a végpontokat is meg kell nézni.'):'');
+}
+function monoSol(m){
+ const d=mono(m,false),i=mono(m,true);
+ return P('Szigorúan monoton csökkenő: '+(d?M(d):'egyik intervallumon sem')+'.')+P('Szigorúan monoton növekvő: '+(i?M(i):'egyik intervallumon sem')+'.')+P((m.a>0?'Felfelé nyíló parabola: a csúcsig ':'Lefelé nyíló parabola: a csúcsig ')+'('+M('x = '+N(m.h))+') '+(m.a>0?'csökken, utána nő.':'nő, utána csökken.'));
+}
+function rootSteps(a,h,k){
+ const r=-k/a,lhs=h?'x'+tail(-h):'x';let s=ML(vf(a,h,k)+' = 0')+ML(sqx(h)+' = '+N(r));
+ if(r<0)return s+P('Egy szám négyzete nem lehet negatív, ezért <b>nincs zérushely</b>.');
+ if(r===0)return s+ML(lhs+' = 0'+TO+'x = '+N(h))+P('Egy zérushely van, itt a parabola érinti az '+M('x')+'-tengelyt.');
+ const d=Math.sqrt(r);return s+ML(lhs+' = \\pm '+d+TO+'x_1 = '+N(h-d)+',\\; x_2 = '+N(h+d));
+}
+
+/* ---------- question generators ---------- */
+function choice(p,view,c,cands,sol,text){const o=[c];for(const x of cands)if(x&&!o.includes(x))o.push(x);if(o.length<4)return null;const opts=shuf(o.slice(0,4));return{p,view,kind:'choice',opts,ans:opts.indexOf(c),sol,text:!!text}}
+const G={
+ negyzet(only1){
+  const a=only1||Math.random()<.6?1:pick([-1,2,-2,3]),h=pick([-5,-4,-3,-2,-1,1,2,3,4,5]),k=R(-7,7),b=-2*a*h,c=a*h*h+k;
+  let sol;
+  if(a===1)sol=P('Az '+M('x')+' együtthatójának fele kerül a zárójelbe: '+M(N(b)+' : 2 = '+N(b/2))+'. A zárójel kifejtésekor keletkező '+M(String(h*h))+' tagot levonjuk.')+ML(poly(1,b,c))+ML('= '+sqx(h)+' - '+h*h+tail(c))+ML('= '+vf(1,h,k));
+  else sol=P('Először emeld ki a főegyütthatót ('+M(N(a))+') az '+M('x')+'-es tagokból.')+ML(poly(a,b,c)+' = '+co(a)+'('+poly(1,b/a,0)+')'+tail(c))+ML('= '+co(a)+'\\left['+sqx(h)+' - '+h*h+'\\right]'+tail(c))+ML('= '+vf(a,h,0)+(a>0?' - ':' + ')+Math.abs(a*h*h)+tail(c))+ML('= '+vf(a,h,k));
+  return choice('Melyik a kifejezés teljes négyzetes alakja?',{kind:'formula',tex:poly(a,b,c)},vf(a,h,k),shuf([vf(a,-h,k),vf(a,h,c+a*h*h),vf(a,h,-k),a!==1?vf(a,h,c-h*h):vf(a,2*h,k),vf(a,h,k+pick([-1,1])),vf(a,-h,-k)]),sol);
+ },
+ csucs(){
+  const a=pick([1,1,-1,2,-2]),h=R(-5,5),k=R(-6,6);if(!h&&!k)return null;
+  const ex=Math.random()<.5,b=-2*a*h,c=a*h*h+k;
+  let sol=ex?P('Alakítsd teljes négyzetté: '+M('f(x) = '+vf(a,h,k))+'.')+P('Vagy képlettel: '+M('u = -\\dfrac{b}{2a} = \\dfrac{'+N(-b)+'}{'+N(2*a)+'} = '+N(h))+', '+M('v = f('+N(h)+') = '+N(k))+'.')
+   :P('Az '+M('a(x - u)^2 + v')+' alakból: '+M('u = '+N(h))+', '+M('v = '+N(k))+'.')+(h<0?P('Vigyázz az előjelre: '+M('(x + '+(-h)+') = (x - ('+N(h)+'))')+'.'):'');
+  sol+=P(a>0?'Mivel '+M('a > 0')+', a parabola felfelé nyílik, ez a minimumpont.':'Mivel '+M('a < 0')+', a parabola lefelé nyílik, ez a maximumpont.');
+  return choice('Hol van a parabola csúcspontja?',{kind:'formula',tex:'f(x) = '+(ex?poly(a,b,c):vf(a,h,k))},pt(h,k),shuf([pt(-h,k),pt(h,-k),pt(-h,-k),pt(k,h)]),sol);
+ },
+ zerus(){
+  if(Math.random()<.5){
+   const m=model({roots:true}),r=roots(m),all=allRoots(m);
+   let sol=r.length?P('A grafikon '+(r.length===1&&all.length===1?'egy pontban érinti':'itt metszi')+' az '+M('x')+'-tengelyt: '+M(xs(r))+'.'):P('A grafikonnak nincs közös pontja az '+M('x')+'-tengellyel, ezért nincs zérushely.');
+   if(all.length>r.length)sol+=P('A '+M(xs(all.filter(x=>!inDom(m,x))))+' kívül esik az értelmezési tartományon ('+M(dom(m))+'), ezért nem zérushely.');
+   return{p:'Jelöld be a függvény összes zérushelyét!',view:{kind:'graph',m},kind:'roots',roots:r,sol};
+  }
+  const a=pick([1,1,-1]),h=R(-3,3);let k,r=[];
+  if(Math.random()<.2)k=a*R(1,4);else{const d=pick([0,1,2,2,3]);if(Math.abs(h)+d>5)return null;k=-a*d*d;r=d?[h-d,h+d]:[h]}
+  const ex=Math.random()<.5;
+  return{p:'Jelöld be a függvény összes zérushelyét!',view:{kind:'formula',tex:'f(x) = '+(ex?poly(a,-2*a*h,a*h*h+k):vf(a,h,k))},kind:'roots',roots:r,sol:(ex?P('Először teljes négyzetté alakítunk: '+M(vf(a,h,k))+'.'):'')+rootSteps(a,h,k)};
+ },
+ et(){
+  if(Math.random()<.3){ /* the formula-based domain tasks of the original version */
+   const t=R(0,2),h=pick([-4,-3,-2,-1,1,2,3,4]),xm='x'+tail(-h),ne=RR+'\\setminus\\{'+N(h)+'\\}';
+   if(t===0)return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = '+vf(1,h,0)},RR,[up(h),dn(h),ne],P('Polinomfüggvény: minden valós '+M('x')+'-re értelmezett.')+ML('\\text{ÉT} = '+RR));
+   if(t===1)return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = \\sqrt{'+xm+'}'},up(h),[dn(h),up(h+1),RR,up(-h)],P('Gyök alatt nem állhat negatív szám:')+ML(xm+' \\ge 0'+TO+'x \\ge '+N(h))+ML('\\text{ÉT} = '+up(h)));
+   return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = \\dfrac{1}{'+xm+'}'},ne,[RR,RR+'\\setminus\\{'+N(-h)+'\\}',up(h),dn(h)],P('A nevező nem lehet nulla:')+ML(xm+' \\ne 0'+TO+'x \\ne '+N(h))+ML('\\text{ÉT} = '+ne));
+  }
+  const m=model({fin:Math.random()<.65}),L=m.l??m.h-2,U=m.u??m.h+2;
+  const sol=m.l===null?P('A görbe a rács széléig fut, és nincs jelölt végpontja: balra és jobbra is a végtelenségig folytatódik.')+ML('\\text{ÉT} = '+RR)
+   :P('A szaggatott függőleges vonalak jelölik a végpontokat: '+M('x = '+N(m.l))+' és '+M('x = '+N(m.u))+'. A végpontok beletartoznak.')+ML('\\text{ÉT} = '+cl(m.l,m.u));
+  return choice('Mi a függvény értelmezési tartománya?',{kind:'graph',m,rev:'et'},dom(m),shuf([RR,cl(L,U),rng(m),cl(L,U+1),cl(L-1,U),cl(L+1,U),up(m.h)]),sol);
+ },
+ ek(){
+  const m=model({fin:Math.random()<.6}),e=ext(m);let cands,sol;
+  if(m.l===null){cands=[m.a>0?dn(m.k):up(m.k),m.a>0?up(m.h):dn(m.h),RR,m.a>0?up(m.k+1):dn(m.k-1),m.a>0?up(m.k-1):dn(m.k+1)];
+   sol=P('A parabola '+(m.a>0?'felfelé':'lefelé')+' nyílik, a csúcspont '+M(pt(m.h,m.k))+'. A függvény felveszi a '+M(N(m.k))+' értéket és minden ennél '+(m.a>0?'nagyobbat':'kisebbet')+'.')+ML('\\text{ÉK} = '+rng(m))}
+  else{const fl=fv(m,m.l),fu=fv(m,m.u);cands=[cl(Math.min(fl,fu),Math.max(fl,fu)),dom(m),cl(e.min,e.max+1),cl(e.min-1,e.max),RR,m.a>0?up(e.min):dn(e.max)];
+   sol=P('A legkisebb felvett érték '+M(N(e.min))+', a legnagyobb '+M(N(e.max))+'.')+(m.h>m.l&&m.h<m.u?P('Nem elég a végpontokat nézni: a csúcspont '+M(pt(m.h,m.k))+' is számít!'):'')+ML('\\text{ÉK} = '+rng(m))}
+  return choice('Mi a függvény értékkészlete?',{kind:'graph',m,rev:'ek'},rng(m),shuf(cands),sol);
+ },
+ mono(){
+  const m=model({fin:Math.random()<.5}),inc=Math.random()<.5,c=mono(m,inc)??NONE,o=mono(m,!inc)??NONE,right=(m.a>0)===inc,e=ext(m);let cands;
+  if(m.l===null)cands=[o,right?up(m.k):dn(m.k),right?up(-m.h):dn(-m.h),RR,right?up(m.h-1):dn(m.h+1)];
+  else cands=[o,dom(m),NONE,cl(e.min,e.max),RR];
+  return choice('Melyik a legbővebb intervallum, ahol a függvény szigorúan monoton '+(inc?'növekvő':'csökkenő')+'?',{kind:'graph',m,rev:true},c,shuf(cands),monoSol(m));
+ },
+ szelso(){
+  const m=model({fin:Math.random()<.6}),e=ext(m),hely=Math.random()<.5;
+  let max=Math.random()<.5;if(m.l===null&&Math.random()<.7)max=m.a<0;
+  const w=max?'maximum':'minimum',v=max?e.max:e.min,hs=max?e.maxX:e.minX,none=T('Nincs '+w+'a');let c,cands;
+  if(hely){c=v===null?none:xs(hs);cands=shuf([v!==null&&v!==hs[0]?'x = '+N(v):null,'x = '+N(m.h+1),'x = '+N(m.h-1),'x = '+N(m.h),m.l!==null?'x = '+N(m.l):null,m.l!==null?'x = '+N(m.u):null,hs.length>1?'x = '+N(hs[1]):null]);cands.unshift(none)}
+  else{c=v===null?none:N(v);const b=v??m.k;cands=shuf([N(b+1),N(b-1),hs.length&&hs[0]!==v?N(hs[0]):null,N(m.k),N(-b),N(b+2)]);cands.unshift(none)}
+  if(Math.random()<.5)cands.shift();
+  return choice(hely?'Hol van a függvény '+w+'helye?':'Mennyi a függvény '+w+'értéke?',{kind:'graph',m,rev:true},c,cands,exSol(m));
+ },
+ transz(){
+  const a=pick([1,1,-1]),h=R(-4,4),k=R(-4,4);if(!h&&!k)return null;
+  const d=(a,h,k)=>{const sh=[];if(h)sh.push(Math.abs(h)+' egységgel '+(h>0?'jobbra':'balra'));if(k)sh.push(Math.abs(k)+' egységgel '+(k>0?'felfelé':'lefelé'));const p=[];if(a<0)p.push('tükrözés az x-tengelyre');if(sh.length)p.push('eltolás '+sh.join(' és '));const s=p.join(', majd ');return s[0].toUpperCase()+s.slice(1)};
+  const sol=P('A zárójelben lévő '+M('(x - u)')+' vízszintesen tol: '+M('(x - 3)')+' jobbra, '+M('(x + 3)')+' balra. A zárójelen kívüli szám függőlegesen tol. A negatív előjel tükröz az '+M('x')+'-tengelyre.')+P('Itt: '+M('f(x) = '+vf(a,h,k))+', vagyis <b>'+d(a,h,k).toLowerCase()+'</b>.');
+  if(Math.random()<.5)return choice('Hogyan kapjuk meg a grafikonját az '+M('x \\mapsto x^2')+' grafikonjából?',{kind:'formula',tex:'f(x) = '+vf(a,h,k)},d(a,h,k),shuf([d(a,-h,k),d(a,h,-k),d(-a,h,k),d(a,-h,-k),d(a,k,h)]),sol,true);
+  return choice('Az '+M('x \\mapsto x^2')+' grafikonjára ezt alkalmazzuk. Melyik függvényt kapjuk?',{kind:'text',html:d(a,h,k)+'.'},vf(a,h,k),shuf([vf(a,-h,k),vf(a,h,-k),vf(-a,h,k),vf(a,-h,-k),vf(a,k,h)]),sol);
+ },
+ felismer(){
+  const m=model({fin:false});if(!m.h&&!m.k)return null;
+  const sol=P('A csúcspont '+M(pt(m.h,m.k))+', a parabola '+(m.a>0?'felfelé':'lefelé')+' nyílik, és ugyanolyan „széles”, mint az '+M('x^2')+'.')+ML('f(x) = '+vf(m.a,m.h,m.k))+(m.h?P('A zárójelben az előjel fordított: a csúcs első koordinátája '+M(N(m.h))+', ezért '+M(sqx(m.h))+' szerepel.'):'');
+  return choice('Melyik függvény grafikonja látható?',{kind:'graph',m,rev:true},vf(m.a,m.h,m.k),shuf([vf(m.a,-m.h,m.k),vf(m.a,m.h,-m.k),vf(-m.a,m.h,m.k),vf(m.a,m.k,m.h),vf(m.a,-m.h,-m.k)]),sol);
+ },
+ igaz(){
+  const kind=pick(['max','min','mono','mono','zero','val','ek']),m=model(kind==='zero'?{roots:true}:{}),e=ext(m);let s,t,why;
+  if(kind==='max'||kind==='min'){const max=kind==='max';t=(max?e.max:e.min)!==null;s='A függvénynek van '+(max?'maximuma':'minimuma')+'.';why=exSol(m)}
+  if(kind==='mono'){const inc=Math.random()<.5,lo=m.l??Math.max(-5,m.h-3),hi=m.u??Math.min(5,m.h+3),len=R(1,Math.min(3,hi-lo)),p=R(lo,hi-len),q=p+len,right=(m.a>0)===inc;t=right?p>=m.h:q<=m.h;s='A függvény a '+M(cl(p,q))+' intervallumon szigorúan monoton '+(inc?'növekvő':'csökkenő')+'.';why=monoSol(m)}
+  if(kind==='zero'){const r=roots(m),n=pick([0,1,2]);t=r.length===n;s=n?'A függvénynek pontosan '+(n===1?'egy':'két')+' zérushelye van.':'A függvénynek nincs zérushelye.';why=P(r.length?'Zérushely: '+M(xs(r))+'.':'Nincs zérushely: a grafikon nem éri el az '+M('x')+'-tengelyt'+(allRoots(m).length?' az értelmezési tartományon belül':'')+'.')}
+  if(kind==='val'){const lo=m.l??Math.max(-4,m.h-2),hi=m.u??Math.min(4,m.h+2),x=R(lo,hi),y=fv(m,x),c2=Math.random()<.5?y:y+pick([-2,-1,1,2]);t=c2===y;s=M('f('+N(x)+') = '+N(c2));why=ML('f('+N(x)+') = '+(m.a<0?'-':'')+'('+N(x-m.h)+')^2'+tail(m.k)+' = '+N(y))+P('A grafikonon az '+M('x = '+N(x))+' helyen a görbe magassága '+M(N(y))+'.')}
+  if(kind==='ek'){const c=rng(m),fl=m.l!==null?fv(m,m.l):0,fu=m.l!==null?fv(m,m.u):0,wr=(m.l===null?[m.a>0?dn(m.k):up(m.k),m.a>0?up(m.h):dn(m.h),RR]:[cl(Math.min(fl,fu),Math.max(fl,fu)),dom(m),cl(e.min,e.max+1)]).filter(x=>x!==c);const c2=Math.random()<.5||!wr.length?c:pick(wr);t=c2===c;s='A függvény értékkészlete '+M(c2)+'.';why=ML('\\text{ÉK} = '+c)}
+  return{p:'Igaz vagy hamis?',stmt:s,view:{kind:'graph',m,rev:true},kind:'choice',opts:['Igaz','Hamis'],ans:t?0:1,text:true,sol:P('Az állítás <b>'+(t?'igaz':'hamis')+'</b>.')+why};
+ }
+};
+function gen(t){for(let i=0;i<300;i++){const q=G[t]();if(q){q.t=t;return q}}throw Error('gen '+t)}
+/*hook*/
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY='matekdoga10';
+let S={n:0,ok:0,t:{},tests:[]},undo=null;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')S={...S,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function rec(t,ok){S.n++;if(ok)S.ok++;const r=S.t[t]||(S.t[t]={n:0,ok:0});r.n++;if(ok)r.ok++;save()}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const grade=p=>p>=85?5:p>=70?4:p>=55?3:p>=40?2:1;
+const GW=['','elégtelen','elégséges','közepes','jó','jeles'];
+const today=()=>{const d=new Date();return d.getFullYear()+'. '+String(d.getMonth()+1).padStart(2,'0')+'. '+String(d.getDate()).padStart(2,'0')+'.'};
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- screens ---------- */
+const BACK='<button class="back" data-act="home" aria-label="Vissza a kezdőlapra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+function screen(title,right,body,bar){if(ro){ro.disconnect();ro=null}app.innerHTML='<header class="top">'+BACK+'<div class="ttl">'+title+'</div>'+(right?'<span class="pill" id="pill">'+right+'</span>':'')+'</header><div class="body">'+body+'</div><div class="bar">'+(bar||'')+'</div>';app.querySelector('.body').scrollTop=0}
+const meter=r=>{const p=r&&r.n?pct(r.ok,r.n):0;return '<span class="meter'+(r&&r.n?(p<50?' lo':p>=80?' hi':''):'')+'"><i style="width:'+p+'%"></i></span>'};
+const viewHTML=v=>v.kind==='graph'?'<div class="plot"></div>':v.kind==='formula'?'<div class="formula">'+M(v.tex)+'</div>':'<div class="formula txt">'+v.html+'</div>';
+
+function home(){
+ stopTimer();st=null;if(ro){ro.disconnect();ro=null}
+ const last=S.tests[S.tests.length-1];
+ const badge=last?'<span class="grade" aria-label="Jegy: '+last.g+'">'+last.g+'</span><span><small>Legutóbbi próbadolgozat</small><b>'+last.p+'%, '+GW[last.g]+'</b></span>':'<span class="grade empty">?</span><span><small>Még nincs jegyed</small><b>Írj egy próbadolgozatot!</b></span>';
+ app.innerHTML='<div class="body" style="padding-top:max(20px,env(safe-area-inset-top))"><h1 style="text-align:center">Másodfokú függvények</h1>'
+ +'<div class="hero"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="sqp" width="19" height="19" patternUnits="userSpaceOnUse" x="10" y="5"><path d="M19 0H0V19" fill="none" stroke="var(--g-grid)"/></pattern></defs><rect width="400" height="190" fill="url(#sqp)"/><path d="M0 157H400M200 0V190" stroke="var(--g-axis)" stroke-width="1.3" opacity=".6"/><path class="drw" pathLength="1" d="M10 6Q200 346 390 6" fill="none" stroke="var(--curve)" stroke-width="3.5" stroke-linecap="round"/><circle cx="200" cy="176" r="5" fill="var(--curve)"/></svg><div class="badge">'+badge+'</div></div>'
+ +'<button class="mn big" data-act="doga"><b>Próbadolgozat</b></button>'
+ +'<div class="mgrid"><button class="mn" data-act="topics"><b>Gyakorlás</b></button><button class="mn" data-act="weak"><b>Gyenge pontjaim</b></button><button class="mn" data-act="mixed"><b>Vegyes kör</b></button><button class="mn" data-act="cards"><b>Tanulókártyák</b></button><button class="mn" data-act="puska"><b>Puska</b></button><button class="mn" data-act="stats"><b>Statisztika</b></button></div></div>';
+}
+function topics(){
+ screen('Gyakorlás',TOP.length+' téma','<h2>Melyik témát gyakorolnád?</h2><div class="tps"><button class="tp all" data-act="mixed"><span class="tn">Mindből egy kicsit</span><span class="tv">10 feladat</span></button>'+TOP.map(([id,n])=>{const r=S.t[id];return '<button class="tp" data-act="topic" data-t="'+id+'"><span class="tn">'+n+'</span>'+meter(r)+'<span class="tv">'+(r&&r.n?pct(r.ok,r.n)+'%':'új')+'</span></button>'}).join('')+'</div><p class="note">A csík a téma eddigi találati arányát mutatja.</p>');
+}
+
+/* ---------- a round of questions ---------- */
+let st=null,timer=null;
+const LIMIT=30*60e3;
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function round(qs,mode,title){stopTimer();st={mode,title,qs:qs.map(q=>({...q,given:null,ok:null})),i:0,score:0,done:false};if(mode==='doga'){st.t0=Date.now();st.end=st.t0+LIMIT;timer=setInterval(tick,1000)}showQ()}
+function tick(){if(!st||st.mode!=='doga')return stopTimer();const left=st.end-Date.now(),p=document.getElementById('pill');if(p){p.textContent=mmss(left);p.classList.toggle('warn',left<5*60e3)}if(left<=0)finish()}
+const optHTML=(q,o)=>{const t=/^\\text\{([^}]*)\}$/.exec(o);return q.text||t?'<span class="ot">'+(t?t[1]:o)+'</span>':M(o)};
+function showQ(){
+ const q=st.qs[st.i],d=st.mode==='doga';st.answered=false;st.sel=new Set();st.none=false;
+ let a;
+ if(q.kind==='roots')a='<div class="roots">'+Array.from({length:11},(_,i)=>i-5).map(n=>'<button class="rt" data-root="'+n+'" aria-pressed="false">'+NT(n)+'</button>').join('')+'</div><button class="rt none" data-root="none" aria-pressed="false">Nincs zérushely</button>';
+ else a='<div class="opts'+(q.text?' txt':'')+((q.view.kind==='graph'&&!q.text)||q.opts.length===2?' g2':'')+'">'+q.opts.map((o,i)=>'<button class="opt" data-act="ans" data-i="'+i+'"><span class="k">'+(i+1)+'</span>'+optHTML(q,o)+'</button>').join('')+'</div>';
+ const bar=d?'<button class="sec" data-act="skip">Kihagyom</button>'+(q.kind==='roots'?'<button class="pri" data-act="check" disabled>Tovább</button>':''):(q.kind==='roots'?'<button class="pri" data-act="check" disabled>Ellenőrzés</button>':'<button class="pri" data-act="next" disabled>Következő</button>');
+ screen(d?'Próbadolgozat '+(st.i+1)+'/'+st.qs.length:NAME[q.t],d?mmss(st.end-Date.now()):(st.i+1)+' / '+st.qs.length,
+  '<div class="prog"><span style="width:'+(st.i/st.qs.length*100)+'%"></span></div><h2>'+q.p+'</h2>'+(q.stmt?'<p class="stmt">'+q.stmt+'</p>':'')+viewHTML(q.view)+a+'<div class="fbw"></div>',bar);
+ if(d)tick();
+ if(q.view.kind==='graph')mount(q.view.m,false);
+}
+function answer(i){if(!st||st.answered)return;const q=st.qs[st.i];st.answered=true;q.given=i;q.ok=i===q.ans;done(q)}
+function check(){if(!st||st.answered||(!st.none&&!st.sel.size))return;const q=st.qs[st.i];st.answered=true;q.given={none:st.none,sel:[...st.sel].sort((a,b)=>a-b)};q.ok=st.none?!q.roots.length:q.roots.length===st.sel.size&&q.roots.every(x=>st.sel.has(x));done(q)}
+function toggleRoot(b){
+ if(!st||st.answered)return;const v=b.dataset.root;
+ if(v==='none'){st.none=!st.none;st.sel.clear()}else{st.none=false;const n=+v;st.sel.has(n)?st.sel.delete(n):st.sel.add(n)}
+ app.querySelectorAll('[data-root]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.root==='none'?st.none:st.sel.has(+x.dataset.root))));
+ const c=app.querySelector('[data-act="check"]');if(c)c.disabled=!st.none&&!st.sel.size;
+}
+const PRAISE=['Így van!','Pontosan!','Szép munka!','Ez az!','Helyes!'];
+const corrTxt=q=>q.kind==='roots'?(q.roots.length?M(xs(q.roots)):'nincs zérushely'):optHTML(q,q.opts[q.ans]);
+const givTxt=q=>q.given===null?'nem válaszoltál':q.kind==='roots'?(q.given.none?'nincs zérushely':M(xs(q.given.sel))):optHTML(q,q.opts[q.given]);
+function done(q){
+ if(q.ok)st.score++;rec(q.t,q.ok);
+ if(st.mode==='doga'){app.querySelectorAll('.opt,.rt').forEach(b=>b.disabled=true);const b=app.querySelector('.opt[data-i="'+q.given+'"]');if(b)b.classList.add('pick');setTimeout(next,260);return}
+ if(q.kind==='choice')app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('ok');else if(j===q.given)b.classList.add('no')});
+ else app.querySelectorAll('[data-root]').forEach(b=>{b.disabled=true;const r=b.dataset.root,want=r==='none'?!q.roots.length:q.roots.includes(+r),chosen=b.getAttribute('aria-pressed')==='true';if(want)b.classList.add('ok');else if(chosen)b.classList.add('no')});
+ app.querySelector('.fbw').innerHTML='<div class="fb"><p class="v '+(q.ok?'ok':'no')+'">'+(q.ok?pick(PRAISE):'Nem egészen. A helyes válasz: '+corrTxt(q))+'</p><div class="sol">'+q.sol+'</div></div>';
+ if(q.view.kind==='graph')mount(q.view.m,q.view.rev||true);
+ const last=st.i===st.qs.length-1;
+ app.querySelector('.bar').innerHTML='<button class="pri" data-act="next">'+(last?'Eredmény':'Következő')+'</button>';
+ app.querySelector('.bar .pri').focus({preventScroll:true});
+ const fb=app.querySelector('.fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function skip(){if(!st||st.answered)return;const q=st.qs[st.i];st.answered=true;q.given=null;q.ok=false;rec(q.t,false);next()}
+function next(){if(!st)return;if(st.mode!=='doga'&&!st.answered)return;if(++st.i<st.qs.length)showQ();else finish()}
+function finish(){
+ if(!st||st.done)return;st.done=true;stopTimer();
+ if(st.mode==='doga'){
+  st.qs.forEach(q=>{if(q.ok===null)q.ok=false});
+  const n=st.qs.length,p=pct(st.score,n),g=grade(p),used=Math.min(LIMIT,Date.now()-st.t0);
+  S.tests.push({d:today(),p,g,sc:st.score,n,ms:used});S.tests=S.tests.slice(-20);save();
+  const wrong=st.qs.filter(q=>!q.ok).length;
+  screen('Próbadolgozat eredménye','','<div class="res"><span class="grade big">'+g+'</span><p class="score">'+st.score+' <small>/ '+n+' pont</small></p><h2>'+p+'%, '+GW[g]+'</h2><p class="sub">Idő: '+mmss(used)+(Date.now()-st.t0>=LIMIT?' (lejárt az idő)':'')+'</p></div><p class="scale">Tájékoztató ponthatárok: 40% elégséges, 55% közepes, 70% jó, 85% jeles.</p><h3>Feladatonként</h3>'
+   +st.qs.map((q,i)=>'<details class="rv '+(q.ok?'ok':'no')+'"><summary><span class="mk">'+(q.ok?'✓':'✗')+'</span><span>'+(i+1)+'. '+NAME[q.t]+'</span></summary><div class="in"><p><b>'+q.p+'</b></p>'+(q.stmt?'<p class="stmt">'+q.stmt+'</p>':'')+(q.view.kind==='graph'?'<div class="mini">'+plotSVG(q.view.m,340,220,q.view.rev||true)+'</div>':q.view.kind==='formula'?ML(q.view.tex):'<p>'+q.view.html+'</p>')+'<p>Válaszod: '+givTxt(q)+'</p>'+(q.ok?'':'<p>Helyes: '+corrTxt(q)+'</p>')+'<div class="sol">'+q.sol+'</div></div></details>').join(''),
+   (wrong?'<button class="sec" data-act="retry">Hibák javítása ('+wrong+')</button>':'')+'<button class="pri" data-act="doga">Új próbadolgozat</button>');
+  return;
+ }
+ const n=st.qs.length,p=pct(st.score,n),wrong=st.qs.filter(q=>!q.ok).length;
+ const msg=p===100?'Hibátlan! Ez nagyon megy.':p>=80?'Jó úton vagy, már csak apróságok maradtak.':p>=50?'Még gyakorold egy kicsit.':'Nézd át a puskát, aztán próbáld újra.';
+ const col=p>=80?'var(--grn)':p>=50?'var(--pen)':'var(--red)';
+ const ring='<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--chip)" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="'+p+' 100" transform="rotate(-90 60 60)"/></svg><div class="rin"><b>'+st.score+'</b><span>/ '+n+'</span></div></div>';
+ screen(st.title,'','<div class="res" style="margin-block:auto">'+ring+'<h2>'+msg+'</h2><p class="sub"><b style="color:'+col+'">'+p+'%</b> helyes válasz</p>'+(p<50?'<button class="mn" data-act="puska" style="width:100%;margin-top:10px"><b>Puska</b></button>':'')+'</div>',
+  (wrong?'<button class="sec" data-act="retry">Hibásak újra ('+wrong+')</button>':'')+'<button class="pri" data-act="again">Új kör</button>');
+}
+function topicRound(t){const ts=t==='mixed'?shuf(TOP.map(x=>x[0])):[t];round(Array.from({length:10},(_,i)=>gen(ts[i%ts.length])),'gyak',t==='mixed'?'Vegyes kör':NAME[t]);st.src=t}
+function weak(){
+ const sc=shuf(TOP.map(([id])=>{const r=S.t[id];return{id,v:r&&r.n?(r.ok+1)/(r.n+2):.45}})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.id);
+ round(Array.from({length:10},(_,i)=>gen(sc[i%3])),'gyak','Gyenge pontjaim');st.src='weak';
+}
+function doga(){const extra=shuf(TOP.map(x=>x[0]).filter(t=>t!=='igaz')).slice(0,7);round(shuf([...TOP.map(x=>x[0]),...extra]).map(gen),'doga','Próbadolgozat')}
+
+/* ---------- flashcards ---------- */
+const cd={mode:'graph',i:0,back:false,list:[]};
+function sqCard(){let q=null;while(!q)q=G.negyzet(true);return q}
+function newCards(){const ms=[];for(const fin of [false,true])for(const a of [1,-1])for(let i=0;i<10;i++)ms.push(model({fin,a}));cd.list=shuf(ms).map(m=>({m,q:sqCard()}));cd.i=0;cd.back=false}
+function fitLine(){app.querySelectorAll('.big-m').forEach(el=>{let f=28;el.style.fontSize=f+'px';while(el.scrollWidth>el.clientWidth+1&&f>11){f-=1;el.style.fontSize=f+'px'}})}
+window.addEventListener('resize',fitLine);
+function cards(){
+ const c=cd.list[cd.i],g=cd.mode==='graph';let inner;
+ if(g)inner=cd.back?'<span class="lab">Grafikon</span><div class="plot"></div><div class="facts"><span>Csúcspont: '+M(pt(c.m.h,c.m.k))+'</span><span>'+M('\\text{ÉK} = '+rng(c.m))+'</span></div>':'<span class="lab">Hogy néz ki a grafikonja?</span><span class="big-m">'+M('f\\colon '+dom(c.m)+' \\to \\mathbb{R},\\;\\; x \\mapsto '+vf(c.m.a,c.m.h,c.m.k))+'</span>';
+ else inner=cd.back?'<span class="lab">Megoldás</span><div class="sol" style="text-align:left">'+c.q.sol+'</div>':'<span class="lab">Alakítsd teljes négyzetté!</span><span class="big-m">'+M(c.q.view.tex)+'</span>';
+ screen('Tanulókártyák',(cd.i+1)+' / '+cd.list.length,'<div class="tabs" role="group" aria-label="Kártyatípus"><button data-act="cmode" data-m="graph" aria-pressed="'+g+'">Szabály → grafikon</button><button data-act="cmode" data-m="sq" aria-pressed="'+(!g)+'">Teljes négyzet</button></div><button class="card" data-act="flip" aria-label="Kártya megfordítása">'+inner+'</button><p class="hint">Koppints a kártyára a megfordításhoz.</p>','<button class="sec" data-act="cprev">Előző</button><button class="pri" data-act="cnext">Következő</button>');
+ if(g&&cd.back)mount(c.m,true);
+ fitLine();if(document.fonts)document.fonts.ready.then(fitLine);
+}
+
+/* ---------- reference and stats ---------- */
+function puska(){screen('Puska','',document.getElementById('puska').innerHTML);app.querySelectorAll('.tx').forEach(el=>{el.innerHTML=M(el.textContent)})}
+function stats(msg){
+ const t=S.tests.slice(-6).reverse();
+ screen('Statisztika','','<h2>Hol tartasz?</h2><div class="figs"><div><b>'+S.n+'</b><span>megoldott feladat</span></div><div><b>'+pct(S.ok,S.n)+'%</b><span>helyes válasz</span></div><div><b>'+S.tests.length+'</b><span>próbadolgozat</span></div></div>'
+  +'<h3>Témakörök</h3><div class="tps">'+TOP.map(([id,n])=>{const r=S.t[id];return '<button class="tp" data-act="topic" data-t="'+id+'"><span class="tn">'+n+'</span>'+meter(r)+'<span class="tv">'+(r&&r.n?pct(r.ok,r.n)+'%':'–')+'</span></button>'}).join('')+'</div>'
+  +'<h3>Próbadolgozatok</h3>'+(t.length?'<div class="tests">'+t.map(x=>'<div><span class="grade sm">'+x.g+'</span><span>'+esc(x.d)+'</span><span>'+x.sc+'/'+x.n+' pont, '+x.p+'%</span></div>').join('')+'</div>':'<p class="sub">Még nem írtál próbadolgozatot.</p>')
+  +'<p class="note">'+(msg||'Az eredmények csak ezen az eszközön, ebben a böngészőben tárolódnak.')+'</p>',
+  (undo?'<button class="sec" data-act="undo">Visszavonás</button>':'')+'<button class="sec" data-act="reset"'+(S.n||S.tests.length?'':' disabled')+'>Statisztika nullázása</button>');
+}
+function askQuit(){const d=document.createElement('div');d.className='modal';d.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="qt"><h2 id="qt">Kilépsz a próbadolgozatból?</h2><p class="sub">Ha most kilépsz, nem kapsz jegyet.</p><div class="row"><button class="sec" data-act="stay">Maradok</button><button class="pri" data-act="quit">Kilépek</button></div></div>';app.appendChild(d);d.querySelector('[data-act="stay"]').focus()}
+
+/* ---------- input ---------- */
+app.addEventListener('click',e=>{
+ const r=e.target.closest('[data-root]');if(r&&!r.disabled)return toggleRoot(r);
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ switch(b.dataset.act){
+  case'home':if(st&&st.mode==='doga'&&!st.done)askQuit();else home();break;
+  case'stay':b.closest('.modal').remove();break;
+  case'quit':home();break;
+  case'topics':topics();break;
+  case'topic':topicRound(b.dataset.t);break;
+  case'mixed':topicRound('mixed');break;
+  case'weak':weak();break;
+  case'doga':doga();break;
+  case'ans':answer(+b.dataset.i);break;
+  case'check':check();break;
+  case'skip':skip();break;
+  case'next':next();break;
+  case'again':st.src==='weak'?weak():topicRound(st.src||'mixed');break;
+  case'retry':{const src=st.src;round(st.qs.filter(q=>!q.ok),'gyak','Hibák javítása');st.src=src||'mixed';break}
+  case'cards':newCards();cards();break;
+  case'cmode':cd.mode=b.dataset.m;cd.back=false;cards();break;
+  case'flip':cd.back=!cd.back;cards();break;
+  case'cprev':cd.i=(cd.i+cd.list.length-1)%cd.list.length;cd.back=false;cards();break;
+  case'cnext':if(++cd.i>=cd.list.length)newCards();cd.back=false;cards();break;
+  case'puska':puska();break;
+  case'stats':stats();break;
+  case'reset':undo=JSON.parse(JSON.stringify(S));S={n:0,ok:0,t:{},tests:[]};save();stats('Nulláztad a statisztikát.');break;
+  case'undo':if(undo){S=undo;undo=null;save();stats('Visszaállítva.')}break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(app.querySelector('.modal')){if(e.key==='Escape')app.querySelector('.modal').remove();return}
+ if(e.key==='Escape'&&e.target===document.body&&app.querySelector('.back'))return app.querySelector('.back').click();
+ if(st&&!st.answered&&/^[1-4]$/.test(e.key)){const b=app.querySelector('.opt[data-i="'+(+e.key-1)+'"]');if(b&&!b.disabled){e.preventDefault();answer(+e.key-1)}return}
+ if(e.key==='Enter'&&e.target===document.body){const b=app.querySelector('.bar .pri:not(:disabled)');if(b){e.preventDefault();b.click()}}
+});
+home();
+}
+</script>
+</body>
+</html>
