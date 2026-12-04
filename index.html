@@ -210,7 +210,7 @@ svg text{paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin
 </section>
 <section><h3>Értelmezési tartomány és értékkészlet</h3>
 <p><b>ÉT</b>: azok az <span class="tx">x</span>-ek, ahol a függvény értelmezve van (vízszintesen olvasd le). <b>ÉK</b>: a felvett <span class="tx">y</span>-értékek (függőlegesen olvasd le).</p>
-<p>Gyök alatt nem lehet negatív szám: <span class="tx">\sqrt{x - 2}</span> esetén <span class="tx">x \ge 2</span>. Nevező nem lehet nulla: <span class="tx">\dfrac{1}{x - 2}</span> esetén <span class="tx">x \ne 2</span>.</p>
+<p>Mindig a <mark>grafikonról</mark> olvasd le! Ha a görbe a rács széléig fut, és nincs végpontja: <span class="tx">\text{ÉT} = \mathbb{R}</span>. Ha szaggatott függőleges vonalak zárják le, az ÉT a két végpont közötti zárt intervallum, pl. <span class="tx">[-1;\,3]</span>.</p>
 <p>Teljes <span class="tx">\mathbb{R}</span>-en: ha <span class="tx">a &gt; 0</span>, akkor <span class="tx">\text{ÉK} = [v;\,\infty\mathclose{[}</span>, ha <span class="tx">a &lt; 0</span>, akkor <span class="tx">\text{ÉK} = \mathopen{]}-\infty;\,v]</span>.</p>
 <p>Zárt intervallumon nézd meg a <mark>két végpontot és a csúcsot is</mark>, ha az az intervallumba esik!</p>
 </section>
@@ -372,12 +372,6 @@ const G={
   return{p:'Jelöld be a függvény összes zérushelyét!',view:{kind:'formula',tex:'f(x) = '+(ex?poly(a,-2*a*h,a*h*h+k):vf(a,h,k))},kind:'roots',roots:r,sol:(ex?P('Először teljes négyzetté alakítunk: '+M(vf(a,h,k))+'.'):'')+rootSteps(a,h,k)};
  },
  et(){
-  if(Math.random()<.3){ /* the formula-based domain tasks of the original version */
-   const t=R(0,2),h=pick([-4,-3,-2,-1,1,2,3,4]),xm='x'+tail(-h),ne=RR+'\\setminus\\{'+N(h)+'\\}';
-   if(t===0)return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = '+vf(1,h,0)},RR,[up(h),dn(h),ne],P('Polinomfüggvény: minden valós '+M('x')+'-re értelmezett.')+ML('\\text{ÉT} = '+RR));
-   if(t===1)return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = \\sqrt{'+xm+'}'},up(h),[dn(h),up(h+1),RR,up(-h)],P('Gyök alatt nem állhat negatív szám:')+ML(xm+' \\ge 0'+TO+'x \\ge '+N(h))+ML('\\text{ÉT} = '+up(h)));
-   return choice('Mi a függvény értelmezési tartománya?',{kind:'formula',tex:'f(x) = \\dfrac{1}{'+xm+'}'},ne,[RR,RR+'\\setminus\\{'+N(-h)+'\\}',up(h),dn(h)],P('A nevező nem lehet nulla:')+ML(xm+' \\ne 0'+TO+'x \\ne '+N(h))+ML('\\text{ÉT} = '+ne));
-  }
   const m=model({fin:Math.random()<.65}),L=m.l??m.h-2,U=m.u??m.h+2;
   const sol=m.l===null?P('A görbe a rács széléig fut, és nincs jelölt végpontja: balra és jobbra is a végtelenségig folytatódik.')+ML('\\text{ÉT} = '+RR)
    :P('A szaggatott függőleges vonalak jelölik a végpontokat: '+M('x = '+N(m.l))+' és '+M('x = '+N(m.u))+'. A végpontok beletartoznak.')+ML('\\text{ÉT} = '+cl(m.l,m.u));
