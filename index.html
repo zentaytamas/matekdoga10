@@ -360,7 +360,7 @@ const G={
   return choice('Hol van a parabola csúcspontja?',{kind:'formula',tex:'f(x) = '+(ex?poly(a,b,c):vf(a,h,k))},pt(h,k),shuf([pt(-h,k),pt(h,-k),pt(-h,-k),pt(k,h)]),sol);
  },
  zerus(){
-  if(Math.random()<.5){
+  {
    const m=model({roots:true}),r=roots(m),all=allRoots(m);
    let sol=r.length?P('A grafikon '+(r.length===1&&all.length===1?'egy pontban érinti':'itt metszi')+' az '+M('x')+'-tengelyt: '+M(xs(r))+'.'):P('A grafikonnak nincs közös pontja az '+M('x')+'-tengellyel, ezért nincs zérushely.');
    if(all.length>r.length)sol+=P('A '+M(xs(all.filter(x=>!inDom(m,x))))+' kívül esik az értelmezési tartományon ('+M(dom(m))+'), ezért nem zérushely.');
